@@ -253,6 +253,11 @@
   .regen .note{margin:0;flex:1;min-width:220px}
   .scroll{overflow-x:auto}
   td .inp{min-width:90px}
+  .plan{flex-basis:100%;margin-top:4px}
+  .plan textarea.inp{min-height:64px;padding:10px 12px;resize:vertical;line-height:1.4;font-family:inherit}
+  .plan-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .plan-status{flex:1;min-width:200px;font-size:14px;color:var(--muted);font-weight:600}
+  .plan-status.err{color:var(--danger)} .plan-status.ok{color:var(--ok)}
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:40;max-width:90vw;font-weight:600}
   @media (max-width:700px){
     .sch-row{grid-template-columns:1fr 1fr;padding:10px;border:1px solid var(--border);border-radius:12px}
@@ -446,6 +451,11 @@ const todayIso = iso(new Date());
 const fechaLarga = f => new Date(f + "T00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 const hora = h => h ? h.slice(0, 5) : "";
 const esAdmin = () => state.perfil?.rol === "admin";
+// Hora actual en Madrid ("2026-11-30 15:20") y si el contenido de una clase ya es visible (16:00)
+const madridAhora = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+const publicada = f => madridAhora() >= `${f} 16:00`;
+const fechaCorta = f => new Date(f + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+const pautaDe = c => (Array.isArray(c.pautas) ? c.pautas[0] : c.pautas) || {};
 const alumnoDe = id => state.alumnos.find(a => a.id === id);
 const claseDe = id => state.clases.find(c => c.id === id);
 const recursoDe = id => state.clases.flatMap(c => c.recursos).find(r => r.id === Number(id));
@@ -509,7 +519,7 @@ function rangoVisible(){
 async function loadMonth(){
   const [desde, hasta] = rangoVisible();
   // RLS ya filtra: cada alumno solo recibe sus clases
-  state.clases = await q(sb.from("clases").select("*, recursos(*)").gte("fecha", desde).lte("fecha", hasta).order("fecha").order("hora"));
+  state.clases = await q(sb.from("clases").select(esAdmin() ? "*, recursos(*), pautas(*)" : "*, recursos(*)").gte("fecha", desde).lte("fecha", hasta).order("fecha").order("hora"));
   state.clases.forEach(c => c.recursos.sort((a, b) => a.orden - b.orden || a.id - b.id));
 }
 async function loadSchedule(){
@@ -589,6 +599,11 @@ function renderAlumno(){
       <div class="empty"><b>No class on this day</b>Pick a highlighted day on the calendar</div>`;
     return;
   }
+  if (!publicada(clase.fecha)){
+    $("mainPanel").innerHTML = `<div class="class-date">${fechaLarga(state.selected)}${clase.hora ? " · " + hora(clase.hora) : ""}</div>
+      <div class="empty"><b>Your class is being prepared</b>The materials will be available on ${fechaCorta(clase.fecha)} at 16:00</div>`;
+    return;
+  }
   const lecciones = clase.recursos.filter(r => r.tipo === "leccion").map(lessonCard).join("");
   const secciones = SECCIONES.map(s => {
     const rs = clase.recursos.filter(r => r.seccion === s && r.tipo !== "leccion");
@@ -604,6 +619,40 @@ function renderAlumno(){
   }).join("");
   $("mainPanel").innerHTML = `<div class="class-date">${fechaLarga(state.selected)}${clase.hora ? " · " + hora(clase.hora) : ""}</div>
     <h2 class="class-title">${esc(clase.titulo)}</h2>${clase.tema ? `<span class="chip">${esc(clase.tema)}</span>` : ""}${lecciones}${secciones}`;
+}
+
+/* ===== Vista Mónica: pauta de la clase ===== */
+function estadoPauta(c){
+  const p = pautaDe(c);
+  if (p.estado === "generando") return ["Generating…", ""];
+  if (p.estado === "error") return ["Error: " + (p.error || "generation failed"), "err"];
+  if (p.estado === "generada") return ["Lesson generated ✓", "ok"];
+  return p.texto ? [`Will be generated on ${fechaCorta(c.fecha)} at 14:00`, ""] : ["Write the lesson plan to generate the class automatically at 14:00", ""];
+}
+function planBox(c){
+  const [st, cls] = estadoPauta(c);
+  const tiene = c.recursos.some(r => r.tipo === "leccion");
+  return `<div class="plan" data-cid="${c.id}">
+    <textarea class="inp" data-plan placeholder="Lesson plan, e.g. Past participle + extra speaking">${esc(pautaDe(c).texto)}</textarea>
+    <div class="plan-bar"><span class="plan-status ${cls}">${esc(st)}</span>
+      <button class="btn btn-ghost" data-gen>${tiene ? "Regenerate now" : "Generate now"}</button></div>
+  </div>`;
+}
+async function guardarPauta(cid, texto){
+  const nueva = { clase_id: cid, texto, estado: "pendiente", error: null };
+  await q(sb.from("pautas").upsert(nueva));
+  claseDe(cid).pautas = { ...pautaDe(claseDe(cid)), ...nueva };
+}
+async function generarAhora(btn){
+  const box = btn.closest(".plan"), cid = Number(box.dataset.cid);
+  const texto = box.querySelector("[data-plan]").value.trim();
+  if (!texto) return toast("Write the lesson plan first");
+  btn.disabled = true; btn.textContent = "Generating… (about 1 min)";
+  box.querySelector(".plan-status").textContent = "Generating…";
+  await guardarPauta(cid, texto);
+  const { error } = await sb.functions.invoke("generar-clase", { body: { clase_id: cid } });
+  if (error) { let msg = error.message; try { msg = (await error.context.json()).error || msg; } catch {} toast(msg); }
+  await loadMonth(); render();
 }
 
 /* ===== Vista Mónica: clases del día ===== */
@@ -624,6 +673,7 @@ function renderAdminDia(){
         <button class="btn btn-ghost" data-action="edit" data-id="${c.id}">Edit</button>
         <button class="btn btn-danger" data-action="del" data-id="${c.id}">Delete</button>
       </div>
+      ${c.fecha >= todayIso ? planBox(c) : ""}
     </div>`;
   }).join("");
   $("mainPanel").innerHTML = `<div class="panel-top">
@@ -730,6 +780,7 @@ async function borrarClase(id){
 
 /* Eventos del panel principal */
 $("mainPanel").addEventListener("click", run(async e => {
+  const gen = e.target.closest("[data-gen]"); if (gen) return generarAhora(gen);
   const st = e.target.closest("[data-start]"); if (st) return openDeck(recursoDe(st.dataset.start));
   const res = e.target.closest("button.res"); if (res) return openResource(recursoDe(res.dataset.rid));
   const b = e.target.closest("[data-action]"); if (!b) return;
@@ -756,6 +807,13 @@ $("mainPanel").addEventListener("click", run(async e => {
     case "cancel": state.editing = null; return render();
     case "save": return guardarClase();
   }
+}));
+$("mainPanel").addEventListener("change", run(async e => {
+  if (!e.target.matches("[data-plan]")) return;
+  const box = e.target.closest(".plan"), cid = Number(box.dataset.cid);
+  await guardarPauta(cid, e.target.value.trim());
+  const [st, cls] = estadoPauta(claseDe(cid));
+  const s = box.querySelector(".plan-status"); s.textContent = st; s.className = "plan-status " + cls;
 }));
 $("mainPanel").addEventListener("input", onEditorInput);
 $("mainPanel").addEventListener("change", onEditorInput);
