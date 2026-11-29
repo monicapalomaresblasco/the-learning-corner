@@ -457,7 +457,7 @@ const run = fn => async (...a) => { try { await fn(...a); } catch (e) { console.
 
 /* ===== Acceso ===== */
 async function login(){
-  const usuario = $("userInput").value.trim().toLowerCase();
+  const usuario = $("userInput").value.trim().toLowerCase().replace(/@.*$/, ""); // admite "nora" o "nora@clases.app"
   const password = $("passInput").value;
   if (!usuario || !password) return;
   $("loginBtn").disabled = true; $("loginError").textContent = "";
