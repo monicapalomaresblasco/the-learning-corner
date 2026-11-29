@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My classes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f4ef; --surface:#fff; --ink:#1f2430; --muted:#6b7280; --border:#e7e3da;
+    --accent:#2f6f5e; --accent-soft:#e2efe9; --accent-ink:#fff; --danger:#b91c1c; --ok:#15803d;
+    --pdf:#c2410c; --genially:#7c3aed; --imagen:#0369a1; --enlace:#475569;
+    --radius:16px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  input,select{font:inherit;color:inherit}
+  a{color:inherit;text-decoration:none}
+  .hidden{display:none!important}
+
+  /* ---------- Acceso ---------- */
+  .login{min-height:100%;display:grid;place-items:center;padding:24px}
+  .login-card{width:100%;max-width:400px;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:36px 32px;text-align:center}
+  .login-card h1{margin:0 0 6px;font-size:28px;font-weight:800}
+  .login-card p{margin:0 0 24px;color:var(--muted)}
+  .login-card input{width:100%;font-size:20px;text-align:center;letter-spacing:.08em;text-transform:uppercase;padding:14px;border:2px solid var(--border);border-radius:12px;outline:none}
+  .login-card input:focus{border-color:var(--accent)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;white-space:nowrap}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn-primary{background:var(--accent);color:var(--accent-ink);width:100%;margin-top:14px;font-size:17px;min-height:48px}
+  .btn-accent{background:var(--accent);color:var(--accent-ink)}
+  .btn-ghost{border:1.5px solid var(--border);background:var(--surface)}
+  .btn-danger{color:var(--danger)}
+  .btn-danger.confirm{background:var(--danger);color:#fff}
+  .error{color:var(--danger);font-size:14px;min-height:20px;margin-top:10px}
+  .demo-hint{font-size:13px;color:var(--muted);margin-top:8px}
+
+  /* ---------- Cabecera ---------- */
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1200px;margin:0 auto;padding:20px 24px 8px}
+  .hello{font-size:26px;font-weight:800;margin:0;margin-right:auto}
+  .hello small{display:block;font-size:15px;font-weight:600;color:var(--muted)}
+  .tabs{display:flex;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:3px}
+  .tabs button{min-height:40px;padding:0 18px;border-radius:9px;font-weight:700;color:var(--muted)}
+  .tabs button.active{background:var(--accent-soft);color:var(--accent)}
+
+  .layout{max-width:1200px;margin:0 auto;padding:16px 24px 40px;display:grid;grid-template-columns:360px 1fr;gap:24px;align-items:start}
+  .single{max-width:1200px;margin:0 auto;padding:16px 24px 40px}
+  .panel{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+  /* ---------- Calendario ---------- */
+  .cal{position:sticky;top:16px}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .cal-head h2{margin:0;font-size:19px}
+  .icon-btn{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:20px}
+  .icon-btn:hover{background:var(--bg)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .dow{text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:4px 0 8px}
+  .day{aspect-ratio:1;min-height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600;position:relative}
+  .day:hover{background:var(--bg)}
+  .day.other{color:#c4c0b6}
+  .day.today{outline:2px solid var(--accent);outline-offset:-2px}
+  .dots{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:3px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:var(--c,var(--accent))}
+  .day.selected{background:var(--accent);color:var(--accent-ink)}
+  .day.selected .dots i{box-shadow:0 0 0 1.5px #fff}
+  .day.selected .dots i.solo{background:var(--accent-ink)}
+  .legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:13px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--accent));display:inline-block}
+
+  /* ---------- Clase (vista alumno) ---------- */
+  .panel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .class-date{color:var(--accent);font-weight:800;font-size:15px}
+  .class-title{margin:4px 0 6px;font-size:30px;font-weight:800;line-height:1.15}
+  .chip{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px}
+  .section{margin-top:28px}
+  .section h3{margin:0 0 12px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .resources{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .res{display:flex;align-items:center;gap:14px;text-align:left;padding:14px;min-height:72px;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);transition:transform .1s,border-color .1s}
+  .res:hover{border-color:var(--c);transform:translateY(-1px)}
+  .res-icon{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,white);color:var(--c);font-weight:800;font-size:12px}
+  .res-name{font-weight:700;line-height:1.25}
+  .res-type{font-size:13px;color:var(--muted)}
+  .lesson-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px;padding:16px;border-radius:14px;background:var(--accent-soft);--c:var(--accent)}
+  .lesson-card .res-icon{background:var(--accent);color:#fff;font-size:16px}
+  .lesson-card .info{flex:1;min-width:180px}
+  .empty{text-align:center;padding:50px 20px;color:var(--muted)}
+  .empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+
+  /* ---------- Panel de Mónica ---------- */
+  .class-card{border:1.5px solid var(--border);border-left:6px solid var(--c);display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-radius:14px;padding:16px;margin-top:14px}
+  .class-card .info{flex:1;min-width:200px}
+  .class-card .who{font-weight:800;color:var(--c)}
+  .class-card .ttl{font-size:19px;font-weight:800;margin:2px 0 4px}
+  .class-card .meta{font-size:14px;color:var(--muted)}
+  .class-card .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .swatch{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);vertical-align:-2px;margin-right:8px}
+
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+  .field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700;color:var(--muted)}
+  .field input,.field select,.res-row input,.res-row select,.add-row input{min-height:44px;padding:0 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);outline:none;font-weight:600;color:var(--ink);width:100%}
+  .field input:focus,.field select:focus,.res-row input:focus,.res-row select:focus,.add-row input:focus{border-color:var(--accent)}
+  .add-row input[type=color]{padding:4px;cursor:pointer}
+  .res-row{display:grid;grid-template-columns:130px 120px 1fr 1fr 44px;gap:8px;align-items:center;margin-bottom:8px}
+  .res-row.lesson-row{grid-template-columns:1fr 44px;background:var(--accent-soft);border-radius:10px;padding-left:14px;font-weight:700;color:var(--accent)}
+  .file-btn{min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 12px;border:1.5px dashed var(--border);border-radius:10px;font-weight:700;color:var(--muted);cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .file-btn.done{border-style:solid;color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .editor-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:28px;padding-top:20px;border-top:1px solid var(--border)}
+
+  table{width:100%;border-collapse:collapse;margin-top:16px}
+  th{text-align:left;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:10px 12px;border-bottom:1.5px solid var(--border)}
+  td{padding:14px 12px;border-bottom:1px solid var(--border);font-weight:600}
+  td code{font-family:ui-monospace,Menlo,monospace;background:var(--bg);padding:4px 8px;border-radius:6px}
+  .add-row{display:grid;grid-template-columns:1fr 100px 1fr 56px auto auto;gap:8px;margin-top:20px}
+
+  /* ---------- Visor ---------- */
+  .viewer{position:fixed;inset:0;background:rgba(20,22,28,.6);display:flex;align-items:center;justify-content:center;padding:24px;z-index:10}
+  .viewer-box{background:var(--surface);border-radius:var(--radius);width:100%;max-width:1000px;height:min(85vh,800px);display:flex;flex-direction:column;overflow:hidden}
+  .viewer-bar{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 20px;border-bottom:1px solid var(--border)}
+  .viewer-bar strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .viewer-body{flex:1;background:var(--bg);display:grid;place-items:center;overflow:auto}
+  .viewer-body iframe{width:100%;height:100%;border:0;background:#fff}
+  .viewer-body img{max-width:100%;max-height:100%;object-fit:contain}
+  .placeholder{color:var(--muted);text-align:center;padding:24px}
+  .pdf-pages{width:100%;height:100%;overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;align-self:stretch}
+  .pdf-pages canvas{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12);max-width:100%}
+
+  /* ---------- Presentación ---------- */
+  .deck{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+  .deck-bar{display:flex;align-items:center;gap:14px;padding:10px 12px 10px 24px;background:var(--surface);border-bottom:1px solid var(--border)}
+  .deck-bar strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .deck-count{color:var(--muted);font-weight:700}
+  .deck-stage{flex:1;overflow:auto;display:flex;padding:clamp(16px,3vw,44px)}
+  .slide{width:100%;max-width:1100px;margin:auto}
+  .deck-nav{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--surface);border-top:1px solid var(--border)}
+  .dots-nav{flex:1;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+  .dots-nav button{width:12px;height:12px;border-radius:50%;background:var(--border);padding:0}
+  .dots-nav button.active{background:var(--accent);transform:scale(1.25)}
+
+  .slide .kicker{color:var(--accent);font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+  .slide h2{font-size:clamp(30px,4vw,48px);line-height:1.08;margin:6px 0 18px;font-weight:800}
+  .slide p,.slide li{font-size:clamp(17px,1.7vw,21px);line-height:1.5}
+  .slide .lead{font-size:clamp(19px,2vw,24px);margin:0 0 14px}
+  .slide .hint{color:var(--muted);margin:-8px 0 18px}
+  .slide .ex{font-style:italic;color:#374151;margin:4px 0 0}
+  .card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+
+  .warm{display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:start}
+  .facts{padding-left:22px;margin:0}
+  .facts li{margin-bottom:8px}
+  .idiom-phrase{font-size:clamp(26px,3vw,36px);font-weight:800;color:var(--accent);margin:6px 0 10px;line-height:1.15}
+
+  .verbs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:900px}
+  .vrow{display:contents;cursor:pointer}
+  .vhead{font-weight:800;color:var(--muted);text-transform:uppercase;font-size:14px;letter-spacing:.06em;padding:0 6px}
+  .vcell{position:relative;background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:14px 18px;font-size:clamp(22px,2.6vw,32px);font-weight:800;min-height:64px;transition:background .2s}
+  .vcell.base{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .vcell.hid{color:transparent;border-style:dashed;background:transparent}
+  .vcell.hid::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+
+  .theory{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .box-t{font-weight:800;color:var(--muted);text-transform:uppercase;font-size:13px;letter-spacing:.06em;margin:14px 0 6px}
+  .box-t:first-child{margin-top:0}
+  .formula{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .formula span{background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:clamp(17px,1.8vw,22px);padding:8px 14px;border-radius:10px}
+  .formula i{font-style:normal;font-weight:800;color:var(--muted)}
+  .use{margin-bottom:14px}
+  .use p{margin:0}
+  .markers{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+
+  .quiz{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .q p{margin:0 0 10px}
+  .blank{display:inline-block;min-width:90px;border-bottom:2px solid var(--ink)}
+  .opts{display:flex;flex-direction:column;gap:6px}
+  .opt{text-align:left;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);font-size:clamp(15px,1.5vw,18px);font-weight:600}
+  .opt.right{background:#dcfce7;border-color:var(--ok);color:var(--ok)}
+  .opt.wrong{background:#fee2e2;border-color:var(--danger);color:var(--danger)}
+
+  .gaps{padding:0;margin:0;list-style:none;counter-reset:g}
+  .gap{counter-increment:g;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border);font-size:clamp(17px,1.7vw,21px)}
+  .gap::before{content:counter(g) ".";font-weight:800;color:var(--muted);width:26px}
+  .gtext{flex:1;min-width:260px}
+  .gap input{width:220px;max-width:100%;min-height:42px;padding:0 10px;margin:0 4px;border:2px solid var(--border);border-radius:10px;font-size:inherit;font-weight:700;outline:none}
+  .gap input:focus{border-color:var(--accent)}
+  .gap.ok input{border-color:var(--ok);background:#dcfce7}
+  .gap.ko input{border-color:var(--danger);background:#fee2e2}
+  .ghint{color:var(--muted);font-weight:700}
+  .mark{width:28px;font-size:24px;font-weight:800}
+  .gap.ok .mark{color:var(--ok)} .gap.ko .mark{color:var(--danger)}
+
+  .spk-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .tile{aspect-ratio:16/10;border-radius:16px;background:var(--c);color:#fff;font-size:clamp(32px,4.5vw,56px);font-weight:800;box-shadow:0 4px 0 color-mix(in srgb,var(--c) 70%,black);transition:transform .1s}
+  .tile:hover{transform:translateY(-2px)}
+  .tile.used{background:var(--border);color:#fff;box-shadow:none}
+  .spk-card{position:absolute;inset:0;background:rgba(20,22,28,.55);display:grid;place-items:center;padding:24px}
+  .spk-inner{background:var(--surface);border-radius:20px;max-width:760px;width:100%;padding:40px;text-align:center;border-top:10px solid var(--c)}
+  .spk-num{font-weight:800;color:var(--c);font-size:20px}
+  .spk-inner p{font-size:clamp(24px,3vw,36px);font-weight:800;line-height:1.25;margin:12px 0 28px}
+
+  /* ---------- Tema infantil (mismo diseño, otros colores y fondo) ---------- */
+  .theme-kids{
+    --bg:#fff6dc; --border:#f1e3bd; --accent:#7c5cff; --accent-soft:#ece6ff;
+    --shadow:0 2px 0 #f1e3bd,0 6px 18px rgba(124,92,255,.10);
+  }
+  .theme-kids,.theme-kids .deck{
+    background-color:var(--bg);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='4' opacity='.45'%3E%3Cpath d='M34 18l5 11 12 2-9 8 2 12-10-6-11 6 2-12-9-8 12-2z' fill='%23ffd166' stroke='%23ffd166'/%3E%3Ccircle cx='130' cy='40' r='9' stroke='%2306d6a0'/%3E%3Cpath d='M20 120q10-12 20 0t20 0t20 0' stroke='%23ef476f'/%3E%3Cpath d='M120 110l14 24h-28z' stroke='%23118ab2'/%3E%3Ccircle cx='80' cy='70' r='4' fill='%23ffd166' stroke='none'/%3E%3Ccircle cx='160' cy='150' r='5' fill='%2306d6a0' stroke='none'/%3E%3Cpath d='M150 80q-8 0-8 8 0 8 8 8h14q6 0 6-6t-7-6q-2-4-6-4' stroke='%23a29bfe'/%3E%3Cpath d='M70 160l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z' fill='%23ff9ff3' stroke='%23ff9ff3'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .theme-kids .panel,.theme-kids .card{border:2px solid var(--border)}
+  .theme-kids .hello span{color:var(--accent)}
+  .theme-kids .day.today{outline-color:#ff9f1c}
+  .theme-kids .chip{background:#ffe8a3;color:#9a5b00}
+  .theme-kids .lesson-card{background:var(--accent-soft)}
+
+  /* ---------- iPad vertical y pantallas estrechas ---------- */
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .cal{position:static}
+    .cal-grid{max-width:520px;margin:0 auto}
+  }
+  @media (max-width:820px){
+    .warm,.theory,.quiz{grid-template-columns:1fr}
+    .tiles{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (max-width:700px){
+    .res-row{grid-template-columns:1fr 1fr 44px;padding:10px;border:1px solid var(--border);border-radius:12px}
+    .res-row [data-r="nombre"],.res-row .val{grid-column:span 2}
+    .form-grid,.add-row{grid-template-columns:1fr}
+  }
+  @media (max-width:600px){
+    header,.layout,.single{padding-left:16px;padding-right:16px}
+    .class-title{font-size:24px}
+    .viewer{padding:0}
+    .viewer-box{height:100%;border-radius:0}
+  }
+  /* ---------- Supabase: login, horarios, alumnos ---------- */
+  .login-card input.login-inp{font-size:17px;text-align:left;letter-spacing:normal;text-transform:none;margin-bottom:10px}
+  .inp{min-height:44px;padding:0 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);font-weight:600;color:var(--ink);outline:none;width:100%}
+  .inp:focus{border-color:var(--accent)}
+  .inp.color{padding:4px;width:56px;cursor:pointer}
+  .note{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .sch-row{display:grid;grid-template-columns:1fr 160px 130px auto 44px;gap:8px;align-items:center;margin-bottom:8px}
+  .check{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--muted);padding:0 6px}
+  .check input{width:20px;height:20px;accent-color:var(--accent)}
+  .hol-row{display:grid;grid-template-columns:200px 1fr 44px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-weight:600}
+  .hol-date{color:var(--accent);font-weight:800}
+  .add-hol{display:grid;grid-template-columns:180px 1fr auto;gap:8px;margin-top:12px}
+  .regen{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:32px;padding-top:20px;border-top:1px solid var(--border)}
+  .regen .note{margin:0;flex:1;min-width:220px}
+  .scroll{overflow-x:auto}
+  td .inp{min-width:90px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:40;max-width:90vw;font-weight:600}
+  @media (max-width:700px){
+    .sch-row{grid-template-columns:1fr 1fr;padding:10px;border:1px solid var(--border);border-radius:12px}
+    .hol-row{grid-template-columns:1fr 44px}.hol-row span:nth-child(2){grid-column:1}
+    .add-hol{grid-template-columns:1fr}
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Visor de PDF (funciona igual en PC e iPad) -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+</head>
+<body>
+
+<!-- Pantalla de acceso -->
+<section id="login" class="login">
+  <div class="login-card">
+    <h1>My classes</h1>
+    <p>Log in to see your classes</p>
+    <input id="userInput" class="login-inp" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Username">
+    <input id="passInput" class="login-inp" type="password" autocomplete="current-password" placeholder="Password">
+    <button class="btn btn-primary" type="button" id="loginBtn">Log in</button>
+    <div class="error" id="loginError"></div>
+  </div>
+</section>
+
+<!-- App -->
+<div id="app" class="hidden">
+  <header>
+    <h1 class="hello"><small>Hi,</small><span id="userName"></span></h1>
+    <nav class="tabs hidden" id="adminTabs">
+      <button data-tab="clases" class="active">Classes</button>
+      <button data-tab="horarios">Schedule</button>
+      <button data-tab="alumnos">Students</button>
+    </nav>
+    <button class="btn btn-ghost" id="logoutBtn">Log out</button>
+  </header>
+
+  <main class="layout" id="clasesView">
+    <aside class="panel cal">
+      <div class="cal-head">
+        <button class="icon-btn" id="prevMonth" aria-label="Previous month">‹</button>
+        <h2 id="monthLabel"></h2>
+        <button class="icon-btn" id="nextMonth" aria-label="Next month">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="legend" id="legend"></div>
+    </aside>
+    <section class="panel" id="mainPanel"></section>
+  </main>
+
+  <main class="single hidden" id="otherView">
+    <section class="panel" id="otherPanel"></section>
+  </main>
+</div>
+
+<!-- Visor de recursos -->
+<div class="viewer hidden" id="viewer">
+  <div class="viewer-box">
+    <div class="viewer-bar">
+      <strong id="viewerTitle"></strong>
+      <a class="btn btn-ghost" id="viewerOpen" target="_blank" rel="noopener">Open in new tab</a>
+      <button class="icon-btn" id="viewerClose" aria-label="Close">✕</button>
+    </div>
+    <div class="viewer-body" id="viewerBody"></div>
+  </div>
+</div>
+
+<!-- Presentación de la clase -->
+<div class="deck hidden" id="deck">
+  <div class="deck-bar">
+    <strong id="deckTitle"></strong>
+    <span class="deck-count" id="deckCount"></span>
+    <button class="icon-btn" id="deckClose" aria-label="Exit">✕</button>
+  </div>
+  <div class="deck-stage" id="deckStage"></div>
+  <div class="deck-nav">
+    <button class="btn btn-ghost" id="deckPrev">← Back</button>
+    <div class="dots-nav" id="deckDots"></div>
+    <button class="btn btn-accent" id="deckNext">Next →</button>
+  </div>
+  <div class="spk-card hidden" id="spkCard">
+    <div class="spk-inner"><div class="spk-num" id="spkNum"></div><p id="spkText"></p>
+      <button class="btn btn-accent" id="spkDone">Done</button></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+{
+/* =====================================================================
+   CONFIGURACIÓN: pega aquí los datos de Supabase → Settings → API
+   ===================================================================== */
+const SUPABASE_URL = "https://ybqgjvnujjbpbqiuhuwj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_17OqZyakGPUKXGC22tFaJg_bdO5BmHO";
+const DOMINIO = "@clases.app";   // usuario 'nora' → nora@clases.app
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const BUCKET = "recursos";
+
+/* ===== Plantilla de clase interactiva (hasta que tengamos editor / IA) ===== */
+const LESSON_SAMPLE = {
+  warmup: {
+    title: "Happy Thanksgiving!",
+    intro: "Today millions of Americans celebrate Thanksgiving, a day to give thanks and share a big meal with family and friends.",
+    facts: [
+      "It is celebrated on the **fourth Thursday of November** in the USA. Canada celebrates it in October.",
+      "The tradition goes back to **1621**, when the Pilgrims and the Wampanoag people shared a harvest feast.",
+      "Abraham Lincoln made it a **national holiday** in 1863.",
+      "Typical food: **turkey**, stuffing, cranberry sauce, mashed potatoes and **pumpkin pie**.",
+      "Every year the President “pardons” a turkey, so it doesn't end up on the table!"
+    ],
+    idiom: { phrase: "to talk turkey", meaning: "To talk honestly and directly about something important, often money or business.", example: "OK, let's talk turkey: how much can you pay?" }
+  },
+  verbs: [["eat","ate","eaten"], ["bring","brought","brought"], ["give","gave","given"], ["feel","felt","felt"], ["begin","began","begun"]],
+  theory: [
+    { name: "Present Perfect Continuous",
+      form: ["Subject", "have / has", "been", "verb-ing"],
+      uses: [
+        { use: "An action that **started in the past and is still happening** now.", example: "I have been studying English for three years." },
+        { use: "A recent action with a **result we can see now**.", example: "You look tired. Have you been running?" },
+        { use: "To emphasise **how long** something has lasted.", example: "It has been raining all day." }
+      ],
+      negative: "She **hasn't been** sleeping well lately.",
+      question: "How long **have you been** waiting?",
+      markers: ["for", "since", "how long", "all day", "lately", "recently"] },
+    { name: "Past Perfect Continuous",
+      form: ["Subject", "had", "been", "verb-ing"],
+      uses: [
+        { use: "An action that **continued up to a moment in the past**.", example: "They had been waiting for two hours when the bus arrived." },
+        { use: "The **cause** of a past situation.", example: "The streets were wet because it had been raining." },
+        { use: "To say **how long** before another past action.", example: "He had been working there for ten years when he retired." }
+      ],
+      negative: "We **hadn't been** talking for long when the phone rang.",
+      question: "How long **had you been** living there before you moved?",
+      markers: ["for", "since", "when", "before", "by the time"] }
+  ],
+  quiz: [
+    { q: "I'm exhausted because I ___ all morning.", options: ["have been working", "had been working", "am working"], answer: 0 },
+    { q: "When we arrived, they ___ for over an hour.", options: ["have been waiting", "had been waiting", "waited"], answer: 1 },
+    { q: "How long ___ English?", options: ["are you learning", "had you been learning", "have you been learning"], answer: 2 },
+    { q: "Her eyes were red. She ___ .", options: ["has been crying", "had been crying", "cries"], answer: 1 },
+    { q: "We ___ in this house since 2020.", options: ["have been living", "had been living", "are living"], answer: 0 },
+    { q: "He ___ for ten minutes when the lights went out.", options: ["has been reading", "had been reading", "is reading"], answer: 1 }
+  ],
+  gaps: [
+    { text: "She ___ for the exam all week.", hint: "study", answers: ["has been studying", "'s been studying"] },
+    { text: "I ___ for you since 5 o'clock!", hint: "wait", answers: ["have been waiting", "'ve been waiting"] },
+    { text: "They were exhausted because they ___ for an hour.", hint: "run", answers: ["had been running", "'d been running"] },
+    { text: "How long ___ in Madrid?", hint: "you / live", answers: ["have you been living"] },
+    { text: "It ___ all day, so the streets are wet.", hint: "rain", answers: ["has been raining", "'s been raining"] },
+    { text: "We ___ well before we moved house.", hint: "not / sleep", answers: ["hadn't been sleeping", "had not been sleeping"] },
+    { text: "___ there long when he got promoted?", hint: "he / work", answers: ["had he been working"] },
+    { text: "My hands are dirty because I ___ Thanksgiving dinner.", hint: "cook", answers: ["have been cooking", "'ve been cooking"] }
+  ],
+  speaking: [
+    "What have you been doing lately in your free time?",
+    "How long have you been learning English? Why did you start?",
+    "What had you been doing just before this class started?",
+    "Tell me about something you have been trying to improve recently.",
+    "Have you been watching any good series? What is it about?",
+    "Think of a time you were exhausted. What had you been doing?",
+    "What has your family been planning for the holidays?",
+    "Remember a time you arrived late. How long had people been waiting?",
+    "What have you been eating a lot of recently?",
+    "Who have you been talking to most this week? What about?",
+    "Before you started at your current school, what had you been doing?",
+    "Thanksgiving: what are you thankful for this year?"
+  ]
+};
+
+const PALETA = ["#e11d48", "#2563eb", "#d97706", "#7c3aed", "#059669", "#db2777", "#0891b2", "#65a30d", "#ea580c", "#4f46e5"];
+const SECCIONES = ["Warm-up", "Grammar", "Practice", "Speaking", "Homework"];
+const DIAS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const TIPOS = {
+  pdf:      { label: "PDF",      icon: "PDF", color: "var(--pdf)",      archivo: true,  accept: "application/pdf" },
+  imagen:   { label: "Image",    icon: "IMG", color: "var(--imagen)",   archivo: true,  accept: "image/*" },
+  genially: { label: "Genially", icon: "G",   color: "var(--genially)", archivo: false },
+  enlace:   { label: "Link",     icon: "↗",   color: "var(--enlace)",   archivo: false },
+  leccion:  { label: "Interactive lesson", icon: "▶", color: "var(--accent)", archivo: false }
+};
+
+/* ===== Estado y utilidades ===== */
+const state = { perfil: null, alumnos: [], clases: [], horarios: [], festivos: [], year: 0, month: 0, selected: null, tab: "clases", editing: null };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const todayIso = iso(new Date());
+const fechaLarga = f => new Date(f + "T00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+const hora = h => h ? h.slice(0, 5) : "";
+const esAdmin = () => state.perfil?.rol === "admin";
+const alumnoDe = id => state.alumnos.find(a => a.id === id);
+const claseDe = id => state.clases.find(c => c.id === id);
+const recursoDe = id => state.clases.flatMap(c => c.recursos).find(r => r.id === Number(id));
+
+// Supabase devuelve { data, error }: esto lanza el error para capturarlo en un sitio
+async function q(p){ const { data, error } = await p; if (error) throw error; return data; }
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.add("hidden"), 4000); }
+const run = fn => async (...a) => { try { await fn(...a); } catch (e) { console.error(e); toast(e.message || "Something went wrong"); } };
+
+/* ===== Acceso ===== */
+async function login(){
+  const usuario = $("userInput").value.trim().toLowerCase();
+  const password = $("passInput").value;
+  if (!usuario || !password) return;
+  $("loginBtn").disabled = true; $("loginError").textContent = "";
+  const { error } = await sb.auth.signInWithPassword({ email: usuario + DOMINIO, password });
+  $("loginBtn").disabled = false;
+  if (error) { $("loginError").textContent = "Wrong username or password"; return; }
+  await start();
+}
+$("loginBtn").addEventListener("click", run(login));
+$("passInput").addEventListener("keydown", e => { if (e.key === "Enter") run(login)(); });
+$("userInput").addEventListener("keydown", e => { if (e.key === "Enter") $("passInput").focus(); });
+
+async function start(){
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return;
+  const { data: perfil } = await sb.from("perfiles").select("*").eq("id", user.id).maybeSingle();
+  if (!perfil) { await sb.auth.signOut(); $("loginError").textContent = "This user has no profile yet"; return; }
+  state.perfil = perfil;
+  state.alumnos = esAdmin() ? await q(sb.from("perfiles").select("*").eq("rol", "alumno").order("nombre")) : [perfil];
+  state.tab = "clases"; state.editing = null;
+  // Alumno: abre su próxima clase. Mónica: hoy.
+  state.selected = todayIso;
+  if (!esAdmin()){
+    const prox = await q(sb.from("clases").select("fecha").gte("fecha", todayIso).order("fecha").limit(1));
+    if (prox.length) state.selected = prox[0].fecha;
+  }
+  goToMonth(state.selected);
+  await loadMonth();
+  $("userName").textContent = perfil.nombre;
+  $("adminTabs").classList.toggle("hidden", !esAdmin());
+  document.body.classList.toggle("theme-kids", !esAdmin() && perfil.tema === "kids");
+  $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+  render();
+}
+$("logoutBtn").onclick = run(async () => {
+  await sb.auth.signOut();
+  state.perfil = null;
+  document.body.classList.remove("theme-kids");
+  $("app").classList.add("hidden"); $("login").classList.remove("hidden");
+  $("passInput").value = ""; $("loginError").textContent = "";
+});
+
+/* ===== Datos ===== */
+function rangoVisible(){
+  const first = new Date(state.year, state.month, 1);
+  const offset = (first.getDay() + 6) % 7;
+  return [iso(new Date(state.year, state.month, 1 - offset)), iso(new Date(state.year, state.month, 42 - offset))];
+}
+async function loadMonth(){
+  const [desde, hasta] = rangoVisible();
+  // RLS ya filtra: cada alumno solo recibe sus clases
+  state.clases = await q(sb.from("clases").select("*, recursos(*)").gte("fecha", desde).lte("fecha", hasta).order("fecha").order("hora"));
+  state.clases.forEach(c => c.recursos.sort((a, b) => a.orden - b.orden || a.id - b.id));
+}
+async function loadSchedule(){
+  [state.horarios, state.festivos] = await Promise.all([
+    q(sb.from("horarios").select("*").order("dia_semana").order("hora")),
+    q(sb.from("festivos").select("*").order("fecha"))
+  ]);
+}
+
+$("adminTabs").addEventListener("click", run(async e => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  state.tab = b.dataset.tab;
+  if (state.tab === "horarios") await loadSchedule();
+  if (state.tab === "clases") await loadMonth();
+  render();
+}));
+
+/* ===== Calendario ===== */
+function goToMonth(f){ const d = new Date(f + "T00:00"); state.year = d.getFullYear(); state.month = d.getMonth(); }
+const cambiarMes = delta => run(async () => {
+  state.month += delta;
+  if (state.month < 0) { state.month = 11; state.year--; }
+  if (state.month > 11) { state.month = 0; state.year++; }
+  await loadMonth(); render();
+});
+$("prevMonth").onclick = cambiarMes(-1);
+$("nextMonth").onclick = cambiarMes(1);
+
+function renderCal(){
+  const first = new Date(state.year, state.month, 1);
+  $("monthLabel").textContent = first.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  const admin = esAdmin();
+  const porFecha = {};
+  state.clases.forEach(c => {
+    const col = admin ? (alumnoDe(c.alumno_id)?.color || "var(--accent)") : null;
+    (porFecha[c.fecha] ||= []);
+    if (!porFecha[c.fecha].includes(col)) porFecha[c.fecha].push(col);
+  });
+  const offset = (first.getDay() + 6) % 7;
+  let html = ["M","T","W","T","F","S","S"].map(d => `<div class="dow">${d}</div>`).join("");
+  for (let i = 0; i < 42; i++){
+    const d = new Date(state.year, state.month, 1 - offset + i);
+    const f = iso(d);
+    const cls = ["day", d.getMonth() !== state.month && "other", f === todayIso && "today",
+      f === state.selected && "selected"].filter(Boolean).join(" ");
+    const dots = porFecha[f] ? `<span class="dots">${porFecha[f].map(col => col ? `<i style="--c:${esc(col)}"></i>` : `<i class="solo"></i>`).join("")}</span>` : "";
+    html += `<button class="${cls}" data-date="${f}">${d.getDate()}${dots}</button>`;
+  }
+  $("calGrid").innerHTML = html;
+  $("legend").innerHTML = admin
+    ? state.alumnos.map(a => `<span><i style="--c:${esc(a.color)}"></i>${esc(a.nombre)}</span>`).join("")
+    : `<span><i></i>Class day</span>`;
+}
+$("calGrid").addEventListener("click", run(async e => {
+  const b = e.target.closest(".day"); if (!b) return;
+  const mesAntes = state.month;
+  state.selected = b.dataset.date;
+  goToMonth(state.selected);
+  if (state.month !== mesAntes) await loadMonth();
+  if (state.editing) { state.editing.fecha = state.selected; renderCal(); const inp = document.querySelector('[data-f="fecha"]'); if (inp) inp.value = state.selected; return; }
+  render();
+  if (window.innerWidth <= 960) $("mainPanel").scrollIntoView({ behavior: "smooth" });
+}));
+
+/* ===== Vista alumno ===== */
+function lessonCard(r){
+  return `<div class="lesson-card">
+    <span class="res-icon">▶</span>
+    <div class="info"><div class="res-name">${esc(r.nombre)}</div><div class="res-type">Interactive lesson · ${buildSlides(r.contenido || {}).length} slides</div></div>
+    <button class="btn btn-accent" data-start="${r.id}">Start class</button>
+  </div>`;
+}
+function renderAlumno(){
+  const clase = state.clases.find(c => c.fecha === state.selected);
+  if (!clase){
+    $("mainPanel").innerHTML = `<div class="class-date">${fechaLarga(state.selected)}</div>
+      <div class="empty"><b>No class on this day</b>Pick a highlighted day on the calendar</div>`;
+    return;
+  }
+  const lecciones = clase.recursos.filter(r => r.tipo === "leccion").map(lessonCard).join("");
+  const secciones = SECCIONES.map(s => {
+    const rs = clase.recursos.filter(r => r.seccion === s && r.tipo !== "leccion");
+    if (!rs.length) return "";
+    return `<div class="section"><h3>${s}</h3><div class="resources">${rs.map(r => {
+      const t = TIPOS[r.tipo];
+      const inner = `<span class="res-icon">${t.icon}</span>
+        <span><div class="res-name">${esc(r.nombre)}</div><div class="res-type">${t.label}</div></span>`;
+      return r.tipo === "enlace" && r.url
+        ? `<a class="res" style="--c:${t.color}" href="${esc(r.url)}" target="_blank" rel="noopener">${inner}</a>`
+        : `<button class="res" style="--c:${t.color}" data-rid="${r.id}">${inner}</button>`;
+    }).join("")}</div></div>`;
+  }).join("");
+  $("mainPanel").innerHTML = `<div class="class-date">${fechaLarga(state.selected)}${clase.hora ? " · " + hora(clase.hora) : ""}</div>
+    <h2 class="class-title">${esc(clase.titulo)}</h2>${clase.tema ? `<span class="chip">${esc(clase.tema)}</span>` : ""}${lecciones}${secciones}`;
+}
+
+/* ===== Vista Mónica: clases del día ===== */
+function renderAdminDia(){
+  const clases = state.clases.filter(c => c.fecha === state.selected);
+  const n = clases.length;
+  const cards = clases.map(c => {
+    const nr = c.recursos.length;
+    const lec = c.recursos.find(r => r.tipo === "leccion");
+    return `<div class="class-card" style="--c:${esc(alumnoDe(c.alumno_id)?.color || "var(--accent)")}">
+      <div class="info">
+        <div class="who">${esc(alumnoDe(c.alumno_id)?.nombre)}${c.hora ? " · " + hora(c.hora) : ""}</div>
+        <div class="ttl">${esc(c.titulo)}</div>
+        <div class="meta">${c.tema ? esc(c.tema) + " · " : ""}${nr} resource${nr === 1 ? "" : "s"}</div>
+      </div>
+      <div class="actions">
+        ${lec ? `<button class="btn btn-accent" data-start="${lec.id}">Start class</button>` : ""}
+        <button class="btn btn-ghost" data-action="edit" data-id="${c.id}">Edit</button>
+        <button class="btn btn-danger" data-action="del" data-id="${c.id}">Delete</button>
+      </div>
+    </div>`;
+  }).join("");
+  $("mainPanel").innerHTML = `<div class="panel-top">
+      <div><div class="class-date">${fechaLarga(state.selected)}</div>
+      <h2 class="class-title">${n ? `${n} class${n === 1 ? "" : "es"}` : "No classes"}</h2></div>
+      <button class="btn btn-accent" data-action="new">+ New class</button>
+    </div>
+    ${cards || `<div class="empty">No classes scheduled for this day</div>`}`;
+}
+
+/* ===== Vista Mónica: editor de clase ===== */
+function nuevoRecurso(){ return { seccion: "Warm-up", tipo: "pdf", nombre: "", url: null, storage_path: null, file: null, fileName: "" }; }
+const nombreArchivo = p => p ? p.split("/").pop().replace(/^\d+-/, "") : "";
+
+function renderEditor(msg = ""){
+  const d = state.editing;
+  const optAlumnos = state.alumnos.map(a => `<option value="${a.id}" ${a.id === d.alumno_id ? "selected" : ""}>${esc(a.nombre)}</option>`).join("");
+  const filas = d.recursos.map((r, i) => {
+    if (r.tipo === "leccion") return `<div class="res-row lesson-row" data-i="${i}">▶ Interactive lesson: ${esc(r.nombre)}
+      <button class="icon-btn" data-action="del-res" aria-label="Remove">✕</button></div>`;
+    const t = TIPOS[r.tipo];
+    const tiene = r.file || r.storage_path;
+    const valor = t.archivo
+      ? `<label class="file-btn val ${tiene ? "done" : ""}">${tiene ? "✓ " + esc(r.fileName || nombreArchivo(r.storage_path)) : "Upload " + t.label}
+           <input type="file" data-r="file" accept="${t.accept}" hidden></label>`
+      : `<input class="val" data-r="url" placeholder="${t.label} URL" value="${esc(r.url)}">`;
+    return `<div class="res-row" data-i="${i}">
+      <select data-r="seccion">${SECCIONES.map(s => `<option ${s === r.seccion ? "selected" : ""}>${s}</option>`).join("")}</select>
+      <select data-r="tipo">${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === r.tipo ? "selected" : ""}>${k === "leccion" ? "Lesson (sample)" : v.label}</option>`).join("")}</select>
+      <input data-r="nombre" placeholder="Resource name" value="${esc(r.nombre)}">
+      ${valor}
+      <button class="icon-btn" data-action="del-res" aria-label="Remove">✕</button>
+    </div>`;
+  }).join("");
+  $("mainPanel").innerHTML = `
+    <h2 class="class-title">${d.id ? "Edit class" : "New class"}</h2>
+    <div class="form-grid">
+      <label class="field">Student<select data-f="alumno_id"><option value="">Choose a student…</option>${optAlumnos}</select></label>
+      <label class="field">Date<input type="date" data-f="fecha" value="${d.fecha}"></label>
+      <label class="field">Time<input type="time" data-f="hora" value="${hora(d.hora)}"></label>
+      <label class="field">Title<input data-f="titulo" placeholder="e.g. Present simple" value="${esc(d.titulo)}"></label>
+      <label class="field">Topic<input data-f="tema" placeholder="e.g. Grammar" value="${esc(d.tema)}"></label>
+    </div>
+    <div class="section"><h3>Resources</h3>${filas}
+      <button class="btn btn-ghost" data-action="add-res">+ Add resource</button>
+    </div>
+    <div class="error" id="editorError">${esc(msg)}</div>
+    <div class="editor-actions">
+      <button class="btn btn-ghost" data-action="cancel">Cancel</button>
+      <button class="btn btn-accent" data-action="save" id="saveBtn">Save class</button>
+    </div>`;
+}
+
+async function guardarClase(){
+  const d = state.editing;
+  if (!d.alumno_id || !d.fecha || !d.titulo.trim()) return renderEditor("Student, date and title are required");
+  $("saveBtn").disabled = true; $("saveBtn").textContent = "Saving…";
+  try {
+    const campos = { alumno_id: d.alumno_id, fecha: d.fecha, hora: d.hora || null, titulo: d.titulo.trim(), tema: (d.tema || "").trim() || null };
+    let id = d.id;
+    if (id) await q(sb.from("clases").update(campos).eq("id", id));
+    else { id = (await q(sb.from("clases").insert(campos).select("id").single())).id; d.id = id; }
+
+    // Recursos quitados: borrar fila y archivo
+    if (d.borrados.length){
+      const paths = d.borrados.map(r => r.storage_path).filter(Boolean);
+      if (paths.length) await q(sb.storage.from(BUCKET).remove(paths));
+      await q(sb.from("recursos").delete().in("id", d.borrados.map(r => r.id)));
+    }
+    // Recursos nuevos o modificados
+    for (const [i, r] of d.recursos.entries()){
+      const t = TIPOS[r.tipo];
+      if (r.tipo !== "leccion" && !r.nombre.trim() && !r.url && !r.file && !r.storage_path) continue;
+      if (r.file){
+        const path = `${id}/${Date.now()}-${r.file.name.replace(/[^\w.-]+/g, "_")}`;
+        await q(sb.storage.from(BUCKET).upload(path, r.file));
+        r.storage_path = path; r.file = null;
+      }
+      if (r.oldPath && r.oldPath !== r.storage_path) { await q(sb.storage.from(BUCKET).remove([r.oldPath])); r.oldPath = null; }
+      const fila = {
+        clase_id: id, seccion: r.seccion, tipo: r.tipo, orden: i,
+        nombre: r.nombre.trim() || r.fileName || t.label,
+        url: t.archivo ? null : (r.url || null),
+        storage_path: t.archivo ? r.storage_path : null,
+        contenido: r.tipo === "leccion" ? r.contenido : null
+      };
+      if (r.id) await q(sb.from("recursos").update(fila).eq("id", r.id));
+      else r.id = (await q(sb.from("recursos").insert(fila).select("id").single())).id;
+    }
+    state.editing = null; state.selected = d.fecha; goToMonth(d.fecha);
+    await loadMonth(); render();
+  } catch (err) {
+    renderEditor(err.code === "23505" ? "This student already has a class on that date" : err.message);
+  }
+}
+
+async function borrarClase(id){
+  const c = claseDe(id);
+  const paths = c.recursos.map(r => r.storage_path).filter(Boolean);
+  if (paths.length) await q(sb.storage.from(BUCKET).remove(paths));
+  await q(sb.from("clases").delete().eq("id", id)); // los recursos se borran en cascada
+  await loadMonth(); render();
+}
+
+/* Eventos del panel principal */
+$("mainPanel").addEventListener("click", run(async e => {
+  const st = e.target.closest("[data-start]"); if (st) return openDeck(recursoDe(st.dataset.start));
+  const res = e.target.closest("button.res"); if (res) return openResource(recursoDe(res.dataset.rid));
+  const b = e.target.closest("[data-action]"); if (!b) return;
+  const id = Number(b.dataset.id);
+  switch (b.dataset.action){
+    case "new":
+      state.editing = { id: null, alumno_id: null, fecha: state.selected, hora: null, titulo: "", tema: "", recursos: [nuevoRecurso()], borrados: [] };
+      return renderEditor();
+    case "edit": {
+      const c = claseDe(id);
+      state.editing = { ...c, recursos: c.recursos.map(r => ({ ...r, file: null, fileName: nombreArchivo(r.storage_path) })), borrados: [] };
+      return renderEditor();
+    }
+    case "del":
+      if (!b.classList.contains("confirm")) { b.classList.add("confirm"); b.textContent = "Sure?"; return; }
+      b.disabled = true;
+      return borrarClase(id);
+    case "add-res": state.editing.recursos.push(nuevoRecurso()); return renderEditor();
+    case "del-res": {
+      const [r] = state.editing.recursos.splice(Number(b.closest(".res-row").dataset.i), 1);
+      if (r.id) state.editing.borrados.push(r);
+      return renderEditor();
+    }
+    case "cancel": state.editing = null; return render();
+    case "save": return guardarClase();
+  }
+}));
+$("mainPanel").addEventListener("input", onEditorInput);
+$("mainPanel").addEventListener("change", onEditorInput);
+function onEditorInput(e){
+  const d = state.editing; if (!d) return;
+  const el = e.target;
+  if (el.dataset.f){
+    d[el.dataset.f] = el.value || null;
+    if (el.dataset.f === "fecha" && el.value && e.type === "change"){
+      const mesAntes = state.month; state.selected = el.value; goToMonth(el.value);
+      if (state.month !== mesAntes) run(async () => { await loadMonth(); renderCal(); })(); else renderCal();
+    }
+    return;
+  }
+  const key = el.dataset.r; if (!key) return;
+  const r = d.recursos[Number(el.closest(".res-row").dataset.i)];
+  const apartarArchivo = () => { if (r.storage_path) { r.oldPath = r.storage_path; r.storage_path = null; } };
+  if (key === "tipo"){
+    if (e.type !== "change") return;
+    apartarArchivo();
+    r.tipo = el.value; r.url = null; r.file = null; r.fileName = "";
+    if (r.tipo === "leccion") { r.contenido = structuredClone(LESSON_SAMPLE); r.nombre ||= "Interactive lesson"; }
+    renderEditor();
+  } else if (key === "file"){
+    const file = el.files[0]; if (!file) return;
+    apartarArchivo();
+    r.file = file; r.fileName = file.name;
+    if (!r.nombre) r.nombre = file.name.replace(/\.[^.]+$/, "");
+    renderEditor();
+  } else r[key] = el.value;
+}
+
+/* ===== Vista Mónica: horarios y festivos ===== */
+function renderSchedule(msg = ""){
+  const optAl = sel => state.alumnos.map(a => `<option value="${a.id}" ${a.id === sel ? "selected" : ""}>${esc(a.nombre)}</option>`).join("");
+  const optDia = sel => DIAS.map((d, i) => `<option value="${i + 1}" ${i + 1 === sel ? "selected" : ""}>${d}</option>`).join("");
+  const horarios = state.horarios.map(h => `<div class="sch-row" data-hid="${h.id}">
+      <select class="inp" data-h="alumno_id">${optAl(h.alumno_id)}</select>
+      <select class="inp" data-h="dia_semana">${optDia(h.dia_semana)}</select>
+      <input class="inp" type="time" data-h="hora" value="${hora(h.hora)}">
+      <label class="check"><input type="checkbox" data-h="activo" ${h.activo ? "checked" : ""}> Active</label>
+      <button class="icon-btn" data-sact="del-h" aria-label="Remove">✕</button>
+    </div>`).join("");
+  const desde = `${new Date().getFullYear()}-01-01`;
+  const festivos = state.festivos.filter(f => f.fecha >= desde).map(f => `<div class="hol-row">
+      <span class="hol-date">${new Date(f.fecha + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</span>
+      <span>${esc(f.nombre)}</span>
+      <button class="icon-btn" data-sact="del-f" data-fecha="${f.fecha}" aria-label="Remove">✕</button>
+    </div>`).join("");
+  $("otherPanel").innerHTML = `
+    <h2 class="class-title">Weekly schedule</h2>
+    <p class="note">Classes are created automatically on these days, skipping holidays.</p>
+    ${horarios || `<div class="empty">No schedule yet</div>`}
+    <button class="btn btn-ghost" data-sact="add-h">+ Add day</button>
+
+    <h2 class="class-title" style="margin-top:36px">Holidays</h2>
+    ${festivos}
+    <div class="add-hol">
+      <input class="inp" type="date" id="newHolDate">
+      <input class="inp" id="newHolName" placeholder="Holiday name">
+      <button class="btn btn-ghost" data-sact="add-f">Add</button>
+    </div>
+
+    <div class="regen">
+      <button class="btn btn-accent" data-sact="regen">Regenerate future classes</button>
+      <span class="note">Use it after changing the schedule or holidays. Classes that already have resources are kept.</span>
+    </div>
+    <div class="error" id="scheduleMsg">${esc(msg)}</div>`;
+}
+
+/* ===== Vista Mónica: alumnos ===== */
+function renderAlumnos(){
+  const filas = state.alumnos.map(a => {
+    return `<tr data-pid="${a.id}">
+      <td><span class="swatch" style="--c:${esc(a.color)}"></span>${esc(a.nombre)}</td>
+      <td><code>${esc(a.usuario)}</code></td>
+      <td><input class="inp" data-p="nivel" value="${esc(a.nivel)}" placeholder="—"></td>
+      <td><input class="inp color" type="color" data-p="color" value="${esc(a.color || "#2f6f5e")}"></td>
+      <td><select class="inp" data-p="tema"><option value="default" ${a.tema !== "kids" ? "selected" : ""}>Standard</option><option value="kids" ${a.tema === "kids" ? "selected" : ""}>Kids</option></select></td>
+    </tr>`;
+  }).join("");
+  $("otherPanel").innerHTML = `
+    <h2 class="class-title">Students</h2>
+    <div class="scroll"><table><thead><tr><th>Name</th><th>Username</th><th>Level</th><th>Colour</th><th>Theme</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+}
+
+/* Eventos de Schedule y Students */
+$("otherPanel").addEventListener("click", run(async e => {
+  const b = e.target.closest("[data-sact]"); if (!b) return;
+  switch (b.dataset.sact){
+    case "add-h":
+      if (!state.alumnos.length) return;
+      await q(sb.from("horarios").insert({ alumno_id: state.alumnos[0].id, dia_semana: 1 }));
+      break;
+    case "del-h":
+      await q(sb.from("horarios").delete().eq("id", Number(b.closest(".sch-row").dataset.hid)));
+      break;
+    case "add-f": {
+      const fecha = $("newHolDate").value, nombre = $("newHolName").value.trim();
+      if (!fecha || !nombre) return renderSchedule("Date and name are required");
+      await q(sb.from("festivos").insert({ fecha, nombre }));
+      break;
+    }
+    case "del-f":
+      await q(sb.from("festivos").delete().eq("fecha", b.dataset.fecha));
+      break;
+    case "regen": {
+      b.disabled = true; b.textContent = "Working…";
+      const n = await q(sb.rpc("regenerar_clases"));
+      await loadSchedule();
+      return renderSchedule(`Done: ${n} classes created.`);
+    }
+  }
+  await loadSchedule(); renderSchedule();
+}));
+$("otherPanel").addEventListener("change", run(async e => {
+  const el = e.target;
+  if (el.dataset.h){
+    const v = el.type === "checkbox" ? el.checked : el.dataset.h === "dia_semana" ? Number(el.value) : (el.value || null);
+    await q(sb.from("horarios").update({ [el.dataset.h]: v }).eq("id", Number(el.closest(".sch-row").dataset.hid)));
+    await loadSchedule();
+  }
+  if (el.dataset.p){
+    const id = el.closest("tr").dataset.pid;
+    await q(sb.from("perfiles").update({ [el.dataset.p]: el.value || null }).eq("id", id));
+    Object.assign(alumnoDe(id), { [el.dataset.p]: el.value || null });
+    renderAlumnos();
+  }
+}));
+
+/* ===== Visor de archivos ===== */
+async function openResource(r){
+  $("viewerTitle").textContent = r.nombre;
+  const body = $("viewerBody");
+  let url = r.url;
+  if (TIPOS[r.tipo].archivo){
+    if (!r.storage_path) url = null;
+    else url = (await q(sb.storage.from(BUCKET).createSignedUrl(r.storage_path, 3600))).signedUrl; // enlace temporal (1 h)
+  }
+  $("viewer").classList.remove("hidden");
+  if (!url){
+    body.innerHTML = `<div class="placeholder">No file attached yet</div>`;
+    $("viewerOpen").classList.add("hidden");
+    return;
+  }
+  $("viewerOpen").href = url; $("viewerOpen").classList.remove("hidden");
+  if (r.tipo === "pdf") return renderPdf({ url });
+  body.innerHTML = r.tipo === "imagen" ? `<img src="${esc(url)}" alt="">` : `<iframe src="${esc(url)}" allowfullscreen></iframe>`;
+}
+async function renderPdf(src){
+  const body = $("viewerBody");
+  body.innerHTML = `<div class="placeholder">Loading PDF…</div>`;
+  try {
+    const lib = window.pdfjsLib;
+    if (!lib) throw new Error("PDF viewer not loaded");
+    lib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf = await lib.getDocument(src).promise;
+    const wrap = document.createElement("div"); wrap.className = "pdf-pages";
+    body.innerHTML = ""; body.appendChild(wrap);
+    const ancho = Math.min(wrap.clientWidth - 32, 1000), dpr = window.devicePixelRatio || 1;
+    for (let n = 1; n <= pdf.numPages; n++){
+      if ($("viewer").classList.contains("hidden")) return;
+      const page = await pdf.getPage(n);
+      const vp = page.getViewport({ scale: ancho / page.getViewport({ scale: 1 }).width });
+      const c = document.createElement("canvas");
+      c.width = vp.width * dpr; c.height = vp.height * dpr; c.style.width = vp.width + "px";
+      wrap.appendChild(c);
+      await page.render({ canvasContext: c.getContext("2d"), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise;
+    }
+  } catch (err) {
+    body.innerHTML = `<div class="placeholder">Could not open the PDF.<br><small>${esc(err.message)}</small></div>`;
+  }
+}
+const closeViewer = () => { $("viewer").classList.add("hidden"); $("viewerBody").innerHTML = ""; };
+$("viewerClose").onclick = closeViewer;
+$("viewer").addEventListener("click", e => { if (e.target.id === "viewer") closeViewer(); });
+
+/* ===== Presentación: construcción de diapositivas ===== */
+function buildSlides(L){
+  const S = [];
+  if (L.warmup) S.push(`
+    <div class="warm">
+      <div>
+        <div class="kicker">Warm-up</div>
+        <h2>${fmt(L.warmup.title)}</h2>
+        <p class="lead">${fmt(L.warmup.intro)}</p>
+        <ul class="facts">${(L.warmup.facts || []).map(f => `<li>${fmt(f)}</li>`).join("")}</ul>
+      </div>
+      ${L.warmup.idiom ? `<div class="card">
+        <div class="kicker">Idiom of the day</div>
+        <div class="idiom-phrase">“${esc(L.warmup.idiom.phrase)}”</div>
+        <p>${fmt(L.warmup.idiom.meaning)}</p>
+        <p class="ex">${fmt(L.warmup.idiom.example)}</p>
+      </div>` : ""}
+    </div>`);
+  if (L.verbs) S.push(`
+    <div class="kicker">Irregular verbs</div>
+    <h2>Today's ${L.verbs.length} verbs</h2>
+    <p class="hint">Tap a verb (or press →) to reveal its forms.</p>
+    <div class="verbs">
+      <div class="vhead">Base form</div><div class="vhead">Past simple</div><div class="vhead">Past participle</div>
+      ${L.verbs.map(v => `<div class="vrow"><div class="vcell base">${esc(v[0])}</div><div class="vcell step hid">${esc(v[1])}</div><div class="vcell step hid">${esc(v[2])}</div></div>`).join("")}
+    </div>`);
+  (L.theory || []).forEach(t => S.push(`
+    <div class="kicker">Grammar</div>
+    <h2>${esc(t.name)}</h2>
+    <div class="theory">
+      <div class="card">
+        <div class="box-t">Form</div>
+        <div class="formula">${t.form.map(p => `<span>${esc(p)}</span>`).join("<i>+</i>")}</div>
+        <div class="box-t">Negative</div><p class="ex">${fmt(t.negative)}</p>
+        <div class="box-t">Question</div><p class="ex">${fmt(t.question)}</p>
+        ${t.markers ? `<div class="box-t">Key words</div><div class="markers">${t.markers.map(m => `<span class="chip">${esc(m)}</span>`).join("")}</div>` : ""}
+      </div>
+      <div class="card">
+        <div class="box-t">We use it for…</div>
+        ${t.uses.map(u => `<div class="use"><p>${fmt(u.use)}</p><p class="ex">${fmt(u.example)}</p></div>`).join("")}
+      </div>
+    </div>`));
+  if (L.quiz) S.push(`
+    <div class="kicker">Practice · Multiple choice</div>
+    <h2>Choose the correct option</h2>
+    <div class="quiz">${L.quiz.map((q, i) => `<div class="q card" data-q="${i}">
+      <p><b>${i + 1}.</b> ${fmt(q.q).replace("___", '<span class="blank"></span>')}</p>
+      <div class="opts">${q.options.map((o, j) => `<button class="opt" data-o="${j}">${esc(o)}</button>`).join("")}</div>
+    </div>`).join("")}</div>`);
+  if (L.gaps) S.push(`
+    <div class="kicker">Practice · Write the verb</div>
+    <h2>Fill in the gaps</h2>
+    <p class="hint">Write the correct form of the verb, then press Check.</p>
+    <ol class="gaps">${L.gaps.map((g, i) => { const [a, b] = g.text.split("___"); return `<li class="gap" data-g="${i}">
+      <span class="gtext">${esc(a)}<input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Answer ${i + 1}"><span class="ghint">(${esc(g.hint)})</span> ${esc(b ?? "")}</span>
+      <button class="btn btn-ghost chk">Check</button><span class="mark"></span>
+    </li>`; }).join("")}</ol>`);
+  if (L.speaking) S.push(`
+    <div class="spk-head">
+      <div><div class="kicker">Speaking</div><h2>Pick a number!</h2></div>
+      <button class="btn btn-accent" id="spkRandom">Random</button>
+    </div>
+    <div class="tiles">${L.speaking.map((q, i) => `<button class="tile" data-t="${i}" style="--c:${PALETA[i % PALETA.length]}">${i + 1}</button>`).join("")}</div>`);
+  return S;
+}
+
+/* ===== Presentación: navegación ===== */
+const deck = { lesson: null, i: 0, n: 0 };
+const slides = () => $("deckStage").querySelectorAll(".slide");
+
+function openDeck(r){
+  deck.lesson = r.contenido || {}; deck.i = 0;
+  const al = alumnoDe(claseDe(r.clase_id)?.alumno_id);
+  $("deck").classList.toggle("theme-kids", al?.tema === "kids");
+  const S = buildSlides(deck.lesson); deck.n = S.length;
+  $("deckTitle").textContent = r.nombre;
+  $("deckStage").innerHTML = S.map(h => `<section class="slide" hidden>${h}</section>`).join("");
+  $("deckDots").innerHTML = S.map((_, i) => `<button data-go="${i}" aria-label="Slide ${i + 1}"></button>`).join("");
+  $("deck").classList.remove("hidden");
+  const el = $("deck");
+  try { const p = (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); p?.catch?.(() => {}); } catch {}
+  show(0);
+}
+function closeDeck(){
+  $("deck").classList.add("hidden"); $("spkCard").classList.add("hidden");
+  try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {}); } catch {}
+}
+function show(i){
+  deck.i = Math.max(0, Math.min(deck.n - 1, i));
+  slides().forEach((s, k) => s.hidden = k !== deck.i);
+  $("deckDots").querySelectorAll("button").forEach((b, k) => b.classList.toggle("active", k === deck.i));
+  $("deckCount").textContent = `${deck.i + 1} / ${deck.n}`;
+  $("deckPrev").disabled = deck.i === 0;
+  $("deckNext").textContent = deck.i === deck.n - 1 ? "Finish ✓" : "Next →";
+  $("deckStage").scrollTop = 0;
+}
+function next(){
+  const hid = slides()[deck.i]?.querySelector(".step.hid");
+  if (hid) return hid.classList.remove("hid");
+  if (deck.i === deck.n - 1) return closeDeck();
+  show(deck.i + 1);
+}
+$("deckNext").onclick = next;
+$("deckPrev").onclick = () => show(deck.i - 1);
+$("deckClose").onclick = closeDeck;
+$("deckDots").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) show(Number(b.dataset.go)); });
+
+const norm = s => s.toLowerCase().replace(/[’`´]/g, "'").replace(/\s+/g, " ").trim();
+function checkGap(li){
+  const g = deck.lesson.gaps[li.dataset.g];
+  const v = norm(li.querySelector("input").value);
+  const ok = g.answers.some(a => norm(a) === v);
+  li.classList.toggle("ok", ok); li.classList.toggle("ko", !ok && v !== "");
+  li.querySelector(".mark").textContent = ok ? "✓" : (v ? "✗" : "");
+}
+function openSpeaking(tile){
+  const i = Number(tile.dataset.t);
+  $("spkCard").style.setProperty("--c", tile.style.getPropertyValue("--c"));
+  $("spkNum").textContent = `Question ${i + 1}`;
+  $("spkText").textContent = deck.lesson.speaking[i];
+  $("spkCard").dataset.t = i;
+  $("spkCard").classList.remove("hidden");
+}
+function closeSpeaking(){
+  const t = $("deckStage").querySelector(`.tile[data-t="${$("spkCard").dataset.t}"]`);
+  if (t) t.classList.add("used");
+  $("spkCard").classList.add("hidden");
+}
+$("spkDone").onclick = closeSpeaking;
+$("deckStage").addEventListener("click", e => {
+  const row = e.target.closest(".vrow");
+  if (row) { row.querySelector(".step.hid")?.classList.remove("hid"); return; }
+  const opt = e.target.closest(".opt");
+  if (opt) {
+    const qd = opt.closest(".q"), item = deck.lesson.quiz[qd.dataset.q];
+    if (qd.querySelector(".right")) return;
+    const ok = Number(opt.dataset.o) === item.answer;
+    opt.classList.add(ok ? "right" : "wrong");
+    if (ok) qd.querySelectorAll(".opt").forEach(o => o.disabled = true);
+    return;
+  }
+  const chk = e.target.closest(".chk"); if (chk) return checkGap(chk.closest(".gap"));
+  const tile = e.target.closest(".tile"); if (tile) return openSpeaking(tile);
+  if (e.target.id === "spkRandom"){
+    const libres = [...$("deckStage").querySelectorAll(".tile:not(.used)")];
+    if (libres.length) openSpeaking(libres[Math.floor(Math.random() * libres.length)]);
+  }
+});
+$("deckStage").addEventListener("keydown", e => {
+  if (e.target.matches(".gap input") && e.key === "Enter") checkGap(e.target.closest(".gap"));
+});
+$("deckStage").addEventListener("input", e => {
+  const li = e.target.closest(".gap"); if (li) { li.classList.remove("ok", "ko"); li.querySelector(".mark").textContent = ""; }
+});
+
+document.addEventListener("keydown", e => {
+  if (!$("deck").classList.contains("hidden")){
+    if (e.target.tagName === "INPUT") return;
+    if (!$("spkCard").classList.contains("hidden")) { if (["Escape", "Enter", " "].includes(e.key)) { e.preventDefault(); closeSpeaking(); } return; }
+    if (["ArrowRight", " ", "PageDown"].includes(e.key)) { e.preventDefault(); next(); }
+    else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(deck.i - 1); }
+    else if (e.key === "Escape") closeDeck();
+    return;
+  }
+  if (e.key === "Escape") closeViewer();
+});
+
+/* ===== Render general ===== */
+function render(){
+  const admin = esAdmin();
+  const tab = admin ? state.tab : "clases";
+  document.querySelectorAll("#adminTabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  $("clasesView").classList.toggle("hidden", tab !== "clases");
+  $("otherView").classList.toggle("hidden", tab === "clases");
+  if (tab === "alumnos") return renderAlumnos();
+  if (tab === "horarios") return renderSchedule();
+  renderCal();
+  if (!admin) renderAlumno();
+  else if (state.editing) renderEditor();
+  else renderAdminDia();
+}
+
+/* Si ya había sesión iniciada, entrar directamente */
+sb.auth.getSession().then(({ data }) => { if (data.session) run(start)(); });
+}
+</script>
+</body>
+</html>
